@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Luyện Thi Sinh Học - Di Truyền & Biến Dị</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #4338ca;
+      --primary-light: #e0e7ff;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --success: #10b981;
+      --success-bg: #d1fae5;
+      --danger: #ef4444;
+      --danger-bg: #fee2e2;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Lexend', sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 20px; min-height: 100vh; display: flex; justify-content: center; }
+
+    .app-container { width: 100%; max-width: 960px; display: flex; flex-direction: column; gap: 20px; }
+
+    /* Header & Control Bar */
+    header {
+      background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+      color: white; padding: 24px; border-radius: 16px;
+      box-shadow: 0 10px 20px rgba(79, 70, 229, 0.25);
+      display: flex; flex-direction: column; gap: 16px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .header-title h1 { font-size: 1.5rem; font-weight: 700; }
+    .header-title p { font-size: 0.875rem; opacity: 0.85; }
+    
+    .mode-switch {
+      display: flex; background: rgba(255, 255, 255, 0.2); padding: 4px; border-radius: 10px; backdrop-filter: blur(5px);
+    }
+    .mode-btn {
+      border: none; background: transparent; color: white; padding: 8px 16px; border-radius: 8px;
+      font-weight: 500; font-size: 0.875rem; cursor: pointer; transition: all 0.2s;
+    }
+    .mode-btn.active { background: white; color: var(--primary); font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;
+      background: rgba(255,255,255,0.1); padding: 12px; border-radius: 12px;
+    }
+    .stat-item { text-align: center; }
+    .stat-value { font-size: 1.25rem; font-weight: 700; }
+    .stat-label { font-size: 0.75rem; opacity: 0.8; }
+
+    /* Layout Main */
+    .main-content { display: grid; grid-template-columns: 1fr 280px; gap: 20px; }
+    @media (max-width: 768px) { .main-content { grid-template-columns: 1fr; } }
+
+    /* Question Card */
+    .card { background: var(--card); border-radius: 16px; padding: 24px; border: 1px solid var(--border); box-shadow: var(--shadow); }
+    .question-header { display: flex; justify-content: space-between; margin-bottom: 16px; }
+    .badge { background: var(--primary-light); color: var(--primary); padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+    .question-text { font-size: 1.1rem; font-weight: 600; line-height: 1.5; margin-bottom: 20px; color: #1e293b; }
+
+    .options-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .option-card {
+      padding: 14px 18px; border: 2px solid var(--border); border-radius: 12px; background: white;
+      cursor: pointer; transition: all 0.2s; display: flex; align-items: center; gap: 12px; font-size: 0.95rem;
+    }
+    .option-card:hover:not(.disabled) { border-color: var(--primary); background: #f8fafc; }
+    .option-card.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-dark); font-weight: 500; }
+    .option-card.correct { border-color: var(--success); background: var(--success-bg); color: #065f46; font-weight: 600; }
+    .option-card.wrong { border-color: var(--danger); background: var(--danger-bg); color: #991b1b; font-weight: 600; }
+
+    /* Explanation Box */
+    .explanation-box {
+      border-radius: 12px; padding: 18px; margin-top: 15px; font-size: 0.9rem; display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    .explanation-box.show { display: block; }
+    .explanation-box.correct-style { background: var(--success-bg); border: 1px solid #a7f3d0; color: #065f46; }
+    .explanation-box.wrong-style { background: var(--danger-bg); border: 1px solid #fecaca; color: #991b1b; }
+    .exp-title { font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+
+    /* Navigation Sidebar / Drawer */
+    .grid-nav { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; max-height: 350px; overflow-y: auto; padding-right: 4px; }
+    .nav-btn {
+      aspect-ratio: 1; border: 1px solid var(--border); background: #f1f5f9; border-radius: 8px;
+      font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .nav-btn.active { border-color: var(--primary); background: var(--primary); color: white; }
+    .nav-btn.done-correct { background: var(--success); color: white; border-color: var(--success); }
+    .nav-btn.done-wrong { background: var(--danger); color: white; border-color: var(--danger); }
+    .nav-btn.done-selected { background: #94a3b8; color: white; }
+
+    .action-btns { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+    .btn {
+      padding: 10px 20px; border-radius: 10px; border: none; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-secondary:hover { background: #cbd5e1; }
+    .btn-submit { background: var(--success); color: white; width: 100%; margin-top: 15px; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <div class="header-top">
+      <div class="header-title">
+        <h1>Ôn Thi Sinh Học Nâng Cao</h1>
+        <p>Bộ câu hỏi Di truyền - Biến dị - Đột biến (Câu 111 - 250)</p>
+      </div>
+      <div class="mode-switch">
+        <button class="mode-btn active" id="mode-practice" onclick="setMode('practice')">Luyện Tập</button>
+        <button class="mode-btn" id="mode-exam" onclick="setMode('exam')">Thi Thử</button>
+      </div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat-item"><div class="stat-value" id="st-total">140</div><div class="stat-label">Tổng số câu</div></div>
+      <div class="stat-item"><div class="stat-value" id="st-done">0</div><div class="stat-label">Đã làm</div></div>
+      <div class="stat-item" id="box-correct"><div class="stat-value" style="color:#34d399" id="st-correct">0</div><div class="stat-label">Chính xác</div></div>
+      <div class="stat-item" id="box-timer" style="display:none"><div class="stat-value" id="st-timer">45:00</div><div class="stat-label">Thời gian</div></div>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <!-- Khung chính hiển thị câu hỏi -->
+    <div class="card">
+      <div class="question-header">
+        <span class="badge" id="q-badge">Câu 111 / 250</span>
+      </div>
+      <div class="question-text" id="q-text">Đang tải dữ liệu câu hỏi...</div>
+      
+      <div class="options-grid" id="options-box"></div>
+
+      <div class="explanation-box" id="exp-box">
+        <div class="exp-title" id="exp-title">Giải thích đáp án</div>
+        <div id="exp-desc"></div>
+      </div>
+
+      <div class="action-btns">
+        <button class="btn btn-secondary" id="btn-prev" onclick="changeQ(-1)">← Câu trước</button>
+        <button class="btn btn-primary" id="btn-next" onclick="changeQ(1)">Câu tiếp →</button>
+      </div>
+    </div>
+
+    <!-- Sidebar Danh sách câu hỏi -->
+    <div class="card">
+      <h3 style="font-size:1rem; margin-bottom:12px;">Danh sách câu hỏi</h3>
+      <div class="grid-nav" id="grid-nav"></div>
+      <button class="btn btn-submit" id="btn-submit-exam" style="display:none" onclick="submitExam()">Nộp bài thi</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Dữ liệu câu hỏi chuẩn từ file đính kèm (Trích xuất 111-250)
+const rawData = [
+  { id:111, q:"Vùng nào của gen quyết định cấu trúc phân tử protein do quy định tổng hợp?", options:["A. Vùng kết thúc","B. Vùng điều hòa","C. Vùng mã hóa","D. Tất cả đều đúng"], correct:2, exp:"Vùng mã hóa mang thông tin quy định trình tự các axit amin trong chuỗi polypeptide. Vùng điều hòa kiểm soát phiên mã, vùng kết thúc mang tín hiệu dừng." },
+  { id:112, q:"Vùng điều hòa là vùng?", options:["A. Quy định trình tự sắp xếp các acid amin","B. Mang tín hiệu khởi động và kiểm soát quá trình phiên mã","C. Mang thông tin mã hóa các acid amin","D. Mang tín hiệu kết thúc phiên mã"], correct:1, exp:"Vùng điều hòa nằm ở đầu 3' của mạch gốc gen, chứa trình tự nucleotide đặc biệt giúp RNA polymerase nhận biết và bám vào để khởi động phiên mã." },
+  { id:113, q:"Đóng vai trò vận chuyển acid amin cần thiết cho quá trình dịch mã tổng hợp protein là loại ARN nào?", options:["A. tARN","B. mARN","C. rARN","D. mARN trưởng thành"], correct:0, exp:"tARN (ARN vận chuyển) có nhiệm vụ mang các axit amin đặc hiệu từ môi trường nội bào đến ribosome để dịch mã." },
+  { id:114, q:"Các bộ ba trên mARN có vai trò quy định tín hiệu kết thúc quá trình dịch mã là bộ ba nào sau đây?", options:["A. 3'UAG5'; 3'UAA5'; 3'UGA5'","B. GAU, AAU, AGU","C. UAG, UAA, AGU","D. GAU, AAU, AUG"], correct:0, exp:"Theo chiều 5'->3', 3 bộ ba kết thúc là 5'UAA3', 5'UAG3', 5'UGA3'. Đọc theo chiều 3'->5' tương ứng là 3'UAG5', 3'UAA5', 3'UGA5'." },
+  { id:115, q:"Loại enzim nào sau đây trực tiếp tham gia vào quá trình phiên mã các gene cấu trúc ở sinh vật nhân sơ?", options:["A. ADN polymerase","B. Ligaza","C. Restrictaza","D. ARN polymerase"], correct:3, exp:"ARN polymerase chịu trách nhiệm tháo xoắn gen và tổng hợp chuỗi mARN bổ sung với mạch khuôn của gen." },
+  { id:116, q:"Làm khuôn mẫu cho quá trình phiên mã là nhiệm vụ của?", options:["A. Mạch mã hóa","B. mARN","C. Mạch mã gốc","D. tARN"], correct:2, exp:"Chỉ có mạch gốc của gen (chiều 3'->5') được dùng làm khuôn để tổng hợp mARN (chiều 5'->3')." },
+  { id:117, q:"Trên tARN thì bộ ba đối mã (anticodon) có nhiệm vụ gì?", options:["A. xúc tác hình thành liên kết giữa axit amin với tARN","B. xúc tác vận chuyển axit amin","C. xúc tác hình thành liên kết peptit","D. nhận biết codon đặc hiệu trên mARN trong quá trình tổng hợp protein"], correct:3, exp:"Anticodon trên tARN bắt cặp bổ sung chính xác với Codon tương ứng trên mARN để đặt đúng vị trí axit amin vào chuỗi polypeptide." },
+  { id:118, q:"Bộ ba trên mARN có vai trò quy định acid amin mở đầu dịch mã là bộ ba nào sau đây?", options:["A. 5'UAG3'","B. 5'AUG3'","C. 5'UGG3'","D. 5'GAU3'"], correct:1, exp:"5'AUG3' là mã mở đầu quy định axit amin Methionine ở sinh vật nhân thực (hoặc Formyl-Methionine ở nhân sơ)." },
+  { id:119, q:"Phân tử mARN sơ khai và mARN trưởng thành được phiên mã từ một gene cấu trúc ở tế bào nhân thực thì loại mARN nào ngắn hơn? Tại sao?", options:["A. Không loại nào ngắn hơn","B. mARN trưởng thành ngắn hơn do cắt vùng khởi đầu","C. Không loại nào ngắn hơn vì ARN là bản sao","D. mARN trưởng thành ngắn hơn vì đã loại bỏ các đoạn intron và nối các đoạn exon"], correct:3, exp:"Gen nhân thực có cấu trúc phân mảnh (chứa cả exon và intron). mARN sơ khai sau khi phiên mã sẽ bị cắt bỏ các đoạn không mã hóa (intron) để tạo mARN trưởng thành ngắn hơn." },
+  { id:120, q:"Trình tự đúng các sự kiện trong quá trình phiên mã là gì?", options:["A. (1)->(4)->(3)->(2)","B. (1)->(2)->(3)->(4)","C. (2)->(1)->(3)->(4)","D. (2)->(3)->(1)->(4)"], correct:2, exp:"Trình tự phiên mã chuẩn: (2) ARN polymerase bám vào vùng điều hòa tháo xoắn -> (1) Bắt đầu tổng hợp mARN -> (3) Trượt dọc mạch gốc 3'->5' -> (4) Gặp tín hiệu kết thúc thì dừng." },
+  { id:121, q:"Vị trí của mỗi acid amin trong phân tử protein được mã hoá bởi vị trí của bộ ba mật mã trong phân tử:", options:["A. tARN","B. ADN","C. mARN","D. rARN"], correct:2, exp:"Trình tự các bộ ba mã sao (codon) trên mARN trực tiếp quyết định trình tự sắp xếp các axit amin trên chuỗi polypeptide." },
+  { id:122, q:"Đoạn exon của gene là?", options:["A. Đoạn không phiên mã","B. Đoạn tương ứng với mRNA khởi động","C. Đoạn không phiên mã bởi RNA polymerase","D. Là đoạn còn lại trên mRNA sau khi cắt xén (splicing)"], correct:3, exp:"Exon là đoạn ADN/ARN mang thông tin mã hóa axit amin và được giữ lại sau quá trình biến đổi cắt nối mARN." },
+  { id:123, q:"Định nghĩa nào về đoạn exon của gen là đúng?", options:["A. Vùng không dịch mã","B. Vùng bắt đầu phiên mã","C. Vùng không phiên mã","D. Vùng không thay đổi tương ứng với mRNA sau khi cắt xén (splicing)"], correct:3, exp:"Exon được bảo tồn trên mARN trưởng thành sau quá trình cắt bỏ các intron." },
+  { id:124, q:"Các đặc điểm dưới đây, đặc điểm nào không phải của ARN?", options:["A. ARN là chuỗi đơn","B. Đường của ARN là đường deoxyribose","C. Có 3 loại ARN","D. Tymin được thay bằng Uracil"], correct:1, exp:"Đường trong phân tử ARN là đường Ribose (C5H10O5), còn Deoxyribose (C5H10O4) là đường của ADN." },
+  { id:125, q:"Tính đặc hiệu của mã di truyền được thể hiện như thế nào?", options:["A. Mọi loài dùng chung mã","B. Mỗi acid amin do nhiều bộ ba mã hóa","C. Mỗi bộ ba chỉ mã hóa cho một loại acid amin","D. Mã đọc không gối nhau"], correct:2, exp:"Tính đặc hiệu tức là: 1 bộ ba mã hóa chỉ mã hóa cho 1 loại axit amin duy nhất." },
+  { id:126, q:"Tính thoái hóa của mã di truyền được thể hiện như thế nào?", options:["A. Mọi loài dùng chung mã","B. Mỗi acid amin thường được mã hóa bởi nhiều bộ ba","C. Mỗi bộ ba chỉ mã hóa 1 loại acid amin","D. Mã đọc không gối"], correct:1, exp:"Tính thoái hóa (dư thừa) nghĩa là nhiều bộ ba khác nhau cùng mã hóa cho một loại axit amin." },
+  { id:127, q:"Đặc điểm của ARN?", options:["A. Chuỗi đơn","B. Đường ribose","C. Có 3 loại mARN, tARN, rARN","D. Tất cả đều đúng"], correct:3, exp:"Cả A, B, C đều là những đặc điểm cấu tạo cơ bản của phân tử ARN." },
+  { id:128, q:"Chức năng của phân tử tARN là?", options:["A. Cấu tạo ribosome","B. Vận chuyển acid amin","C. Bảo quản thông tin","D. Vận chuyển qua màng"], correct:1, exp:"tARN có nhiệm vụ vận chuyển axit amin đến ribosome để tổng hợp chuỗi polypeptide." },
+  { id:129, q:"Phân tử mARN được tổng hợp từ mạch nào của gen?", options:["A. Mạch 5'->3'","B. Cả hai mạch","C. Lúc mạch 1 lúc mạch 2","D. Từ mạch có chiều 3'->5'"], correct:3, exp:"Enzyme ARN polymerase chỉ di chuyển tổng hợp mạch mới theo chiều 5'->3', do đó mạch gốc làm khuôn phải có chiều 3'->5'." },
+  { id:130, q:"Phân tử rARN làm nhiệm vụ?", options:["A. Truyền đạt thông tin","B. Vận chuyển axit amin","C. Tham gia cấu tạo nên ribosome","D. Lưu giữ thông tin"], correct:2, exp:"rARN (ARN ribosome) kết hợp với các phân tử protein cấu tạo nên ribosome - nơi diễn ra dịch mã." },
+  { id:131, q:"mARN có chức năng?", options:["A. Vận chuyển acid amin","B. Lưu giữ thông tin","C. Cấu trúc tính trạng","D. Truyền thông tin quy định cấu trúc của protein từ ADN tới ribosome"], correct:3, exp:"mARN là bản sao thông tin di truyền từ gen trong nhân mang ra tế bào chất để làm khuôn dịch mã." },
+  { id:132, q:"Chiều của mạch khuôn trên ADN và chiều tổng hợp mARN lần lượt là?", options:["A. 5'->3' và 5'->3'","B. 3'->5' và 3'->5'","C. 5'->3' và 3'->5'","D. 3'->5' và 5'->3'"], correct:3, exp:"Mạch khuôn có chiều 3'->5' còn mARN được tổng hợp bổ sung có chiều 5'->3'." },
+  { id:133, q:"Quá trình phiên mã ở sinh vật Eukaryote chủ yếu diễn ra ở đâu?", options:["A. Tế bào chất","B. Nhân","C. Màng tế bào","D. Tất cả đều sai"], correct:1, exp:"Ở sinh vật nhân thực (Eukaryote), ADN nằm chủ yếu trong nhân nên quá trình phiên mã diễn ra chủ yếu trong nhân tế bào." },
+  { id:134, q:"Thông tin đúng về phiên mã/dịch mã ở cả nhân sơ và nhân thực là?", options:["A. (2) và (3)","B. (3) và (4)","C. (1) và (4)","D. (2) và (4)"], correct:0, exp:"Khi ribosome gặp mã kết thúc dịch mã hoàn tất (2) và Axit amin mở đầu được cắt khỏi chuỗi polipeptit (3) đúng ở cả 2 nhóm sinh vật." },
+  { id:135, q:"Thứ tự đúng các sự kiện trong giai đoạn mở đầu và kéo dài dịch mã là?", options:["A. (3)->(1)->(2)->(4)->(6)->(5)","B. (1)->(3)->(2)->(4)->(6)->(5)","C. (2)->(1)->(3)","D. (5)->(2)->(1)"], correct:0, exp:"Thứ tự chuẩn: Tiểu đơn vị bé gắn mARN (3) -> Khớp phức hợp Met-tARN (1) -> Tiểu đơn vị lớn gắn vào (2) -> Codon 2 khớp anticodon (4) -> Tạp liên kết peptit (6) -> Dịch chuyển 1 codon (5)." },
+  { id:136, q:"Sự hoạt động đồng thời của nhiều ribosome (Polysome) trên 1 mARN có vai trò gì?", options:["A. Tăng năng suất tổng hợp protein cùng loại","B. Đảm bảo dịch mã chính xác","C. Đảm bảo dịch mã liên tục","D. Tăng năng suất tổng hợp protein khác loại"], correct:0, exp:"Mỗi ribosome di chuyển qua mARN sẽ tổng hợp 1 chuỗi polypeptide. Nhiều ribosome cùng dịch mã trên 1 mARN giúp tạo ra nhiều protein cùng loại trong thời gian ngắn." },
+  { id:137, q:"Quá trình dịch mã của sinh vật Eukaryote chủ yếu diễn ra ở đâu?", options:["A. Tế bào chất","B. Nhân","C. Màng tế bào","D. Tất cả đều sai"], correct:0, exp:"Dịch mã diễn ra tại các ribosome nằm tự do hoặc trên lưới nội chất hạt thuộc vùng tế bào chất." },
+  { id:138, q:"Điều nào đúng khi nói về giai đoạn hoạt hóa acid amin?", options:["A. Năng lượng lấy từ ATP, có sử dụng enzyme để gắn vào tARN","B. Tự động kết hợp không cần ATP","C. Nhờ mARN","D. Nhờ rARN"], correct:0, exp:"Hoạt hóa axit amin yêu cầu năng lượng ATP và enzyme đặc hiệu aminoacyl-tARN synthetase để gắn axit amin vào tARN tương ứng." },
+  { id:139, q:"Các giai đoạn chính của quá trình tổng hợp Protein (Dịch mã) là?", options:["A. Giải mã -> Sao mã","B. Sao mã -> Khớp đối mã","C. Hoạt hóa aa -> Tổng hợp chuỗi polypeptide","D. Phiên mã -> Hoạt hóa -> Tổng hợp"], correct:3, exp:"Quá trình truyền thông tin di truyền đến tính trạng gồm Phiên mã -> Hoạt hóa axit amin -> Tổng hợp chuỗi polipeptit." },
+  { id:140, q:"Trong dịch mã, giai đoạn kéo dài chuỗi có sự hình thành liên kết nào?", options:["A. Liên kết H+","B. Liên kết peptid","C. Liên kết phosphodiester","D. Liên kết bổ sung"], correct:1, exp:"Liên kết peptit được hình thành giữa nhóm carboxyl của axit amin trước với nhóm amino của axit amin kế tiếp." },
+  { id:141, q:"Trong dịch mã, loại acid amin nào được gắn vào mã mở đầu?", options:["A. Met","B. Lys","C. Arg","D. Val"], correct:0, exp:"Mã mở đầu 5'AUG3' quy định axit amin Methionine (Met)." },
+  { id:142, q:"Bản chất của mối quan hệ ADN -> mARN -> Protein là?", options:["A. Trình tự nucleotide trên ADN quy định trình tự mARN, từ đó quy định trình tự axit amin trên protein","B. Bộ ba mã sao quy định bộ ba đối mã","C. Trình tự mạch gốc quy định mARN rồi quy định axit amin","D. mARN quy định ADN"], correct:0, exp:"Sơ đồ truyền thông tin cốt lõi: Trình tự các cặp nucleotide trên ADN quy định trình tự ribonucleotide trên mARN, từ đó quy định trình tự các axit amin." },
+  { id:143, q:"Ở người bình thường có bao nhiêu nhiễm sắc thể?", options:["A. 2n = 48","B. n = 46","C. 2n = 46","D. n = 23"], correct:2, exp:"Bộ nhiễm sắc thể lưỡng bội đặc trưng ở người gồm 23 cặp, tương ứng 2n = 46 NST." },
+  { id:144, q:"Nhiễm sắc thể là cấu trúc có ở đâu?", options:["A. Bên ngoài tế bào","B. Trong các bào quan","C. Trong nhân tế bào","D. Trên màng tế bào"], correct:2, exp:"Ở sinh vật nhân thực, NST nằm bên trong nhân tế bào dưới dạng chất nhiễm sắc." },
+  { id:145, q:"Chức năng của tâm động trong cấu trúc NST?", options:["A. Vị trí liên kết với thoi phân bào giúp NST di chuyển","B. Bảo vệ NST","C. Vị trí nhân đôi","D. Tất cả đều sai"], correct:0, exp:"Tâm động chứa trình tự ADN đặc biệt để thoi phân bào đính vào, giúp kéo các NST về 2 cực khi phân bào." },
+  { id:146, q:"Chức năng của vùng đầu mút (telomere) trên NST?", options:["A. Vị trí liên kết thoi phân bào","B. Bảo vệ NST, giúp các NST không dính vào nhau","C. Vị trí nhân đôi","D. Tất cả đều sai"], correct:1, exp:"Đầu mút telomere bảo vệ các đầu tận cùng của NST khỏi bị phân hủy và tránh cho các NST dính vào nhau." },
+  { id:147, q:"Trong tế bào các loài, NST có dạng?", options:["A. Hình hạt","B. Hình que","C. Hình chữ V","D. Nhiều hình dạng"], correct:3, exp:"NST có thể có dạng hình que, hình hạt, hình chữ V hoặc hình móc tùy thuộc vào vị trí của tâm động." },
+  { id:148, q:"Mức xoắn 1 (sợi cơ bản) của NST có đường kính bao nhiêu?", options:["A. 20nm","B. 40nm","C. 11nm","D. 30nm"], correct:2, exp:"Sợi cơ bản được tạo bởi chuỗi các nucleosome có đường kính 11 nm." },
+  { id:149, q:"Mức xoắn 2 (sợi chất nhiễm sắc) có đường kính bao nhiêu?", options:["A. 20nm","B. 40nm","C. 10nm","D. 30nm"], correct:3, exp:"Sợi cơ bản cuộn xoắn mức 2 tạo thành sợi chất nhiễm sắc có đường kính 30 nm." },
+  { id:150, q:"Sợi siêu xoắn trong cấu trúc siêu hiển vi của NST có đường kính bao nhiêu?", options:["A. 200nm","B. 400nm","C. 100nm","D. 300nm"], correct:3, exp:"Sợi chất nhiễm sắc cuộn xoắn mức 3 tạo thành sợi siêu xoắn (vùng xếp cuộn) có đường kính 300 nm." },
+  { id:151, q:"Chromatid ở kỳ giữa phân bào có đường kính bao nhiêu?", options:["A. 11nm","B. 30nm","C. 300nm","D. 700nm"], correct:3, exp:"Mức xoắn tối đại tạo thành Chromatid có đường kính 700 nm." },
+  { id:152, q:"Điều nào đúng khi nói về nucleosome?", options:["A. Dạng chữ X","B. Được tạo bởi sự liên kết giữa ADN và protein histon","C. Dễ bị phá hủy","D. Cấu tạo bởi H1"], correct:1, exp:"Mỗi nucleosome bao gồm khối nhân 8 phân tử protein Histone được quấn quanh bởi đoạn phân tử ADN." },
+  { id:153, q:"Cấu trúc của 1 nucleosome gồm có?", options:["A. ADN quấn 1 1/4 vòng","B. Quấn 7/4 vòng quanh 6 histon","C. Đoạn ADN 164 nu","D. 8 phân tử histon quấn bởi 7/4 vòng xoắn ADN (146 cặp nu)"], correct:3, exp:"Chuẩn cấu trúc: 8 phân tử protein histone quấn quanh bởi 1 và 3/4 vòng xoắn ADN tương ứng khoảng 146 cặp nucleotide." },
+  { id:154, q:"Số lượng cặp nu và histon trong 1 nucleosome là?", options:["A. 164 cặp nu + 8 histon","B. 164 cặp + 4 histon","C. 146 cặp nu + 8 phân tử Histôn","D. 146 cặp + 4 histon"], correct:2, exp:"Chính xác: 146 cặp nucleotide + lõi 8 phân tử Histone." },
+  { id:155, q:"Trong cấu trúc siêu hiển vi của NST, sợi cơ bản có đường kính?", options:["A. 2nm","B. 11nm","C. 20nm","D. 30nm"], correct:1, exp:"Sợi cơ bản có đường kính 11 nm." },
+  { id:156, q:"Mức xoắn 2 của NST có đặc điểm gì?", options:["A. Sợi cơ bản 11nm","B. Sợi chất nhiễm sắc, đường kính 30 nm","C. Siêu xoắn 300nm","D. Chromatid 700nm"], correct:1, exp:"Mức xoắn 2 = Sợi chất nhiễm sắc (30 nm)." },
+  { id:157, q:"Mức xoắn 3 của NST có đặc điểm gì?", options:["A. Sợi cơ bản 11nm","B. Sợi chất nhiễm sắc 30nm","C. Siêu xoắn, đường kính 300 nm","D. Chromatid 700nm"], correct:2, exp:"Mức xoắn 3 = Sợi siêu xoắn / Vùng xếp cuộn (300 nm)." },
+  { id:158, q:"Mức xoắn 4 của NST là?", options:["A. Sợi cơ bản","B. Sợi chất nhiễm sắc","C. Siêu xoắn","D. Chromatid, đường kính 700 nm"], correct:3, exp:"Mức co xoắn cực đại ở kỳ giữa = Chromatid (700 nm)." },
+  { id:159, q:"Trình tự các mức co xoắn từ nhỏ đến lớn của NST là?", options:["A. 2-7-3-4-5-1-6","B. (3) ADN -> (7) Nucleosome -> (2) Sợi cơ bản -> (4) Sợi chất nhiễm sắc -> (5) Vùng xếp cuộn -> (1) Cromatit -> (6) NST kỳ giữa","C. 6-7-2-4-5-1-3","D. 3-1-2-4-5-7-6"], correct:1, exp:"Trình tự chuẩn: ADN (2nm) -> Nucleosome -> Sợi cơ bản (11nm) -> Sợi chất nhiễm sắc (30nm) -> Vùng xếp cuộn (300nm) -> Cromatit (700nm) -> NST kỳ giữa." },
+  { id:160, q:"Kết quả của 1 lần nguyên phân từ 1 tế bào mẹ (2n) là?", options:["A. 2 tế bào con mang bộ NST lưỡng bội 2n giống TB mẹ","B. 2 tế bào con đơn bội n","C. 4 tế bào con 2n","D. Nhiều cơ thể"], correct:0, exp:"Nguyên phân giúp duy trì nguyên vẹn bộ NST: 1 tế bào 2n phân chia tạo 2 tế bào con 2n hệt như mẹ." },
+  { id:161, q:"Trật tự hai giai đoạn chính của quá trình nguyên phân là?", options:["A. Phân chia tế bào chất -> Phân chia nhân","B. Nhân phân chia -> Tế bào chất phân chia","C. Phân chia cùng lúc","D. Chỉ phân chia nhân"], correct:1, exp:"Sự phân chia nhân (qua 4 kỳ) diễn ra trước, sau đó mới đến sự phân chia tế bào chất ở kỳ cuối." },
+  { id:162, q:"Loại tế bào nào sau đây KHÔNG thực hiện nguyên phân?", options:["A. Tế bào hồng cầu","B. Tế bào thực vật","C. Tế bào động vật","D. Tế bào nấm"], correct:0, exp:"Tế bào hồng cầu trưởng thành ở người đã tiêu giảm nhân nên không có khả năng phân chia nguyên phân." },
+  { id:163, q:"Trong nguyên phân, sự tự nhân đôi của NST diễn ra ở kỳ nào?", options:["A. Kỳ trung gian","B. Kỳ giữa","C. Kỳ đầu","D. Kỳ sau"], correct:0, exp:"Sự nhân đôi ADN và NST diễn ra ở pha S thuộc kỳ trung gian." },
+  { id:164, q:"Kỳ xen giữa 2 lần phân bào được xem là kỳ chuẩn bị là?", options:["A. Kỳ giữa","B. Kỳ đầu","C. Kỳ trung gian","D. Kỳ chuẩn bị"], correct:2, exp:"Kỳ trung gian chiếm phần lớn thời gian chu kỳ tế bào, là thời gian tế bào tích lũy năng lượng và nhân đôi vật chất di truyền." },
+  { id:165, q:"Bộ NST đặc trưng cho loài sinh sản hữu tính được duy trì ổn định nhờ?", options:["A. Thụ tinh","B. Nguyên phân và thụ tinh","C. Giảm phân và thụ tinh","D. Nguyên phân, giảm phân và thụ tinh"], correct:3, exp:"Sự kết hợp giữa 3 quá trình Nguyên phân, Giảm phân và Thụ tinh đảm bảo duy trì ổn định bộ NST đặc trưng qua các thế hệ." },
+  { id:166, q:"Nguyên phân diễn ra ở loại tế bào nào?", options:["A. Tế bào sinh dưỡng, tế bào sinh dục sơ khai và hợp tử","B. Tế bào sinh dưỡng","C. Tế bào sinh giao tử","D. Tế bào sinh dục sơ khai"], correct:0, exp:"Nguyên phân xảy ra ở hầu hết các tế bào soma (sinh dưỡng), tế bào sinh dục sơ khai và hợp tử." },
+  { id:167, q:"Phát biểu nào SAI khi nói về NST trong tế bào sinh dưỡng?", options:["A. Đặc trưng về số lượng, hình thái","B. NST thường bao giờ cũng tồn tại thành từng cặp tương đồng","C. Cặp giới tính chỉ có 1 cặp","D. Cặp giới tính giới cái gồm 2 chiếc"], correct:1, exp:"Đáp án B sai vì ở một số loài lệch bội hoặc đơn bội (như ong đực n), NST thường không tồn tại thành cặp tương đồng." },
+  { id:168, q:"Ở eukaryote, NST tồn tại rõ nét dưới kính hiển vi quang học trong giai đoạn nào?", options:["A. Từ kỳ giữa đến kỳ cuối","B. Từ kỳ đầu đến kỳ giữa","C. Thời kỳ phân bào cuối kỳ đầu đến đầu kỳ cuối","D. Cuối kỳ giữa đến đầu kỳ cuối"], correct:2, exp:"Từ cuối kỳ đầu đến đầu kỳ cuối, NST đóng xoắn nhiều nên quan sát hình thái rõ nhất." },
+  { id:169, q:"Cơ sở di truyền của sinh sản vô tính và tăng trưởng cơ thể là?", options:["A. Sinh sản hữu tính","B. Sinh sản vô tính","C. Nguyên phân","D. Giảm phân"], correct:2, exp:"Nguyên phân giúp tăng số lượng tế bào làm cơ thể lớn lên và là cơ sở của sinh sản vô tính." },
+  { id:170, q:"Ý nghĩa của nguyên phân là gì?", options:["A. Duy trì phân bào","B. Duy trì sự ổn định của bộ NST đặc trưng qua các thế hệ tế bào","C. Duy trì sự phân ly","D. Khôi phục NST"], correct:1, exp:"Ý nghĩa lớn nhất của nguyên phân là truyền đạt chính xác bộ NST 2n từ tế bào mẹ sang các tế bào con." },
+  { id:171, q:"Trạng thái của NST ở kì cuối của quá trình nguyên phân như thế nào?", options:["A. Đóng xoắn cực đại","B. Bắt đầu đóng xoắn","C. Dãn xoắn (tháo xoắn)","D. Bắt đầu tháo xoắn"], correct:2, exp:"Ở kỳ cuối, các NST đơn đã di chuyển về 2 cực và bắt đầu tháo xoắn chuyển sang dạng sợi mảnh." },
+  { id:172, q:"Trạng thái của NST ở kỳ đầu nguyên phân là?", options:["A. Cực đại","B. Bắt đầu đóng xoắn","C. Dãn xoắn","D. Bắt đầu tháo xoắn"], correct:1, exp:"Ở kỳ đầu, chất nhiễm sắc bắt đầu co xoắn lại thành các NST nhìn rõ dần." },
+  { id:173, q:"Trạng thái NST ở kỳ sau nguyên phân?", options:["A. Co cực đại","B. Bắt đầu đóng","C. Dãn xoắn","D. Bắt đầu tháo xoắn"], correct:3, exp:"Ở kỳ sau khi tách nhau ở tâm động, các NST đơn bắt đầu chuẩn bị giải xoắn dần." },
+  { id:174, q:"Trạng thái NST ở kỳ giữa nguyên phân?", options:["A. Đóng xoắn cực đại","B. Bắt đầu đóng","C. Dãn xoắn","D. Bắt đầu tháo"], correct:0, exp:"Tại kỳ giữa, NST co xoắn ngắn nhất và dày nhất (co xoắn cực đại) xếp thành 1 hàng trên mặt phẳng赤 đạo." },
+  { id:175, q:"Từng NST kép tách ở tâm động thành 2 NST đơn phân li về 2 cực là kỳ nào?", options:["A. Kỳ đầu","B. Kỳ giữa","C. Kỳ sau","D. Kỳ cuối"], correct:2, exp:"Sự tách tâm động và phân li các chromatid về 2 cực tế bào diễn ra đặc trưng ở Kỳ sau." },
+  { id:176, q:"Quá trình giảm phân xảy ra ở loại tế bào nào?", options:["A. Tế bào soma","B. Tế bào sinh dục chín","C. Tế bào cơ","D. Tế bào thần kinh"], correct:1, exp:"Chỉ có tế bào sinh dục ở thời kỳ chín mới tiến hành phân bào giảm phân để tạo giao tử (n)." },
+  { id:177, q:"Sự phân ly độc lập và tổ hợp tự do của NST xảy ra ở quá trình nào?", options:["A. Nguyên phân","B. Giảm phân","C. Nhân đôi","D. Sinh sản vô tính"], correct:1, exp:"Diễn ra trong quá trình giảm phân I và II tạo ra sự đa dạng biến dị tổ hợp ở các giao tử." },
+  { id:178, q:"Cơ sở di truyền học của quá trình tạo tinh trùng và trứng ở người là?", options:["A. Nguyên nhiễm","B. Phân bào giảm nhiễm (Giảm phân)","C. Trực phân","D. Nhân đôi"], correct:1, exp:"Sự hình thành giao tử đơn bội (tinh trùng/trứng) dựa trên phân bào giảm nhiễm (giảm phân)." },
+  { id:179, q:"Kết quả của quá trình giảm phân từ 1 tế bào sinh tinh là?", options:["A. 2 tế bào con 2n","B. 4 tế bào con 2n","C. 4 tinh trùng 2n","D. Từ 1 tế bào sinh tinh tạo ra 4 tế bào con (tinh trùng) có bộ NST giảm một nửa (n)"], correct:3, exp:"1 tế bào sinh tinh (2n) qua 2 lần giảm phân tạo ra 4 tinh trùng chứa bộ NST đơn bội (n)." },
+  { id:180, q:"Ý nghĩa di truyền quan trọng nhất của nguyên phân 2n là?", options:["A. Chia đều chất nhân","B. Tăng sinh khối","C. Nhân đôi cơ quan tử","D. Sự sao chép nguyên vẹn bộ NST của tế bào mẹ cho 2 tế bào con"], correct:3, exp:"Bảo tồn nguyên vẹn thông tin di truyền di truyền từ tế bào mẹ sang các tế bào con." },
+  { id:181, q:"Cấu trúc nào sau đây có độ cuộn xoắn nhiều nhất?", options:["A. Sợi nhiễm sắc","B. Chromatid kỳ giữa","C. Sợi siêu xoắn","D. Nucleosome"], correct:2, exp:"Sợi siêu xoắn có mức độ cuộn xoắn cao hơn so với sợi cơ bản và sợi chất nhiễm sắc." },
+  { id:182, q:"Điểm giống nhau giữa nguyên phân và giảm phân là?", options:["A. Đều là hình thức phân bào có thoi phân bào","B. Tạo 2 tế bào 2n","C. Của tế bào soma","D. Tạo 4 tế bào 2n"], correct:0, exp:"Cả hai đều là phương thức phân bào có màng nhân biến mất và xuất hiện thoi phân bào (phân bào có hình)." },
+  { id:183, q:"Một tế bào ngô 2n = 20 giảm phân. Số Chromatid ở kỳ sau giảm phân I là?", options:["A. 5","B. 10","C. 40","D. 20"], correct:3, exp:"Ở kỳ sau I, 2n NST kép phân li về 2 cực. Mỗi NST kép có 2 chromatid, nhưng câu hỏi xét số lượng chromatid trong mỗi tế bào khi đã phân chia hoặc phân li kép: 10 NST kép = 20 Chromatid." },
+  { id:184, q:"Thứ tự chuẩn của các kỳ trong giai đoạn phân chia nhân là?", options:["A. Đầu -> Sau -> Cuối -> Giữa","B. Đầu -> Giữa -> Cuối -> Sau","C. Đầu -> Sau -> Giữa -> Cuối","D. Kỳ đầu -> Kỳ giữa -> Kỳ sau -> Kỳ cuối"], correct:3, exp:"Trình tự chuẩn: Kỳ đầu -> Kỳ giữa -> Kỳ sau -> Kỳ cuối (Prophase -> Metaphase -> Anaphase -> Telophase)." },
+  { id:185, q:"Trong nguyên phân, hiện tượng NST co xoắn lại có ý nghĩa gì?", options:["A. Thuận lợi cho sự phân li","B. Thuận lợi nhân đôi","C. Thuận lợi tiếp hợp","D. Dễ trao đổi chéo"], correct:0, exp:"NST co ngắn đóng xoắn tối đa giúp chúng không bị rối và di chuyển phân li dễ dàng về 2 cực mà không bị gãy." },
+  { id:186, q:"Sự sản sinh tinh trùng và trứng ở người dựa trên cơ sở phân bào nào?", options:["A. Nguyên nhiễm","B. Phân bào giảm nhiễm","C. Trực phân","D. Nhân đôi"], correct:1, exp:"Tạo giao tử trải qua quá trình Giảm nhiễm (Giảm phân)." },
+  { id:187, q:"Đột biến gen là gì?", options:["A. Những biến đổi trong cấu trúc của Gen","B. Tạo alen mới","C. Tạo kiểu hình mới","D. Biến đổi cấu trúc NST"], correct:0, exp:"Đột biến gen là những biến đổi nhỏ trong cấu trúc của gen, liên quan đến một hoặc một số cặp nucleotide." },
+  { id:188, q:"Tác nhân nào sau đây gây ra đột biến gen?", options:["A. Chất phóng xạ","B. Ánh sáng đèn 50W","C. Xoài chín","D. Tất cả"], correct:0, exp:"Các tia phóng xạ có năng lượng cao gây đứt gãy ADN hoặc đứt liên kết hóa học gây ra đột biến." },
+  { id:189, q:"Virus HBV (Viêm gan B) gây đột biến thuộc loại tác nhân nào?", options:["A. Vật lý","B. Hóa học","C. Tác nhân sinh học","D. Tất cả sai"], correct:2, exp:"Một số loại virus (như HBV, HPV) là tác nhân sinh học có khả năng chèn ADN của chúng vào hệ gen chủ gây đột biến." },
+  { id:190, q:"Loại đột biến nào làm tăng số loại alen của một gen trong quần thể?", options:["A. Đột biến điểm","B. Dị đa bội","C. Tự đa bội","D. Lệch bội"], correct:0, exp:"Đột biến điểm làm biến đổi nu này thành nu khác tạo ra các alen mới (tăng số loại alen của gen)." },
+  { id:191, q:"Hiện tượng nào sau đây là đột biến?", options:["A. Người bệnh bạch tạng da trắng, tóc trắng","B. Cây sồi rụng lá mùa thu","C. Hồng cầu tăng khi lên núi","D. Thú thay màu lông theo mùa"], correct:0, exp:"Bệnh bạch tạng do đột biến gen lặn làm không tổng hợp được sắc tố Melanin. Các trường hợp B, C, D là thường biến." },
+  { id:192, q:"Dioxin thuộc loại tác nhân gây đột biến nào?", options:["A. Vật lý","B. Tác nhân hóa học","C. Sinh học","D. Tất cả sai"], correct:1, exp:"Dioxin là chất độc hóa học cực mạnh gây sai hỏng di truyền và đột biến gen/NST." },
+  { id:193, q:"Ý nghĩa của đột biến gen trong chọn giống và tiến hóa là gì?", options:["A. Nguyên liệu thứ cấp","B. Nguồn nguyên liệu sơ cấp","C. Bổ sung","D. Giúp phản ứng linh hoạt"], correct:1, exp:"Đột biến gen tạo ra các alen mới - là nguồn nguyên liệu sơ cấp chủ yếu cho tiến hóa và chọn giống." },
+  { id:194, q:"Tia tử ngoại (UV) thuộc loại tác nhân gây đột biến nào?", options:["A. Tác nhân vật lý","B. Hóa học","C. Sinh học","D. Tất cả sai"], correct:0, exp:"Tia UV là tác nhân vật lý có khả năng làm 2 bazơ Nitơ Thymine trên cùng 1 mạch liên kết với nhau." },
+  { id:195, q:"Loại enzyme nào không được sản xuất ở người mắc bệnh bạch tạng?", options:["A. Tyzosin kinase","B. Melanin kinase","C. Tyrozinase","D. Melaninase"], correct:2, exp:"Đột biến gen làm thiếu hụt enzyme Tyrosinase - enzyme chuyển hóa Tyrosine thành sắc tố Melanin." },
+  { id:196, q:"Khi các bazo nito dạng hiếm xuất hiện trong nhân đôi ADN thì thường gây đột biến dạng nào?", options:["A. Tần số bằng nhau","B. Thay thế cặp nucleotide","C. Thay thế ít ảnh hưởng nhất","D. Tất cả đều hại"], correct:2, exp:"Ghi chú: Bazơ nitơ dạng hiếm (G*, T*...) gây bắt cặp nhầm dẫn đến đột biến thay thế cặp nucleotide." },
+  { id:197, q:"Dạng đột biến gen nào ít gây hậu quả nghiêm trọng hơn?", options:["A. Thay thế và mất 1 cặp","B. Chuyển vị trí và mất","C. Thay thế và chuyển đổi vị trí của 1 cặp nucleotide","D. Thay thế và thêm"], correct:2, exp:"Đột biến thay thế 1 cặp nu chỉ ảnh hưởng tối đa đến 1 axit amin (không gây dịch khung đọc mã như thêm/mất)." },
+  { id:198, q:"Tần số đột biến tự nhiên của từng gen trung bình khoảng bao nhiêu?", options:["A. 10^-8 đến 10^-6","B. 10^-7 đến 10^-5","C. 10^-6 đến 10^-4","D. 10^-5 đến 10^-3"], correct:2, exp:"Tần số đột biến gen tự nhiên rất thấp, dao động từ 10^-6 đến 10^-4." },
+  { id:199, q:"Ở mức độ phân tử, đa số đột biến điểm có tính chất gì?", options:["A. Đa số trung tính","B. Đa số có hại","C. Đa số có lợi","D. Không có lợi"], correct:0, exp:"Nhờ tính thoái hóa của mã di truyền và các vùng ADN không mã hóa, phần lớn đột biến điểm là trung tính." },
+  { id:200, q:"Đột biến điểm là những biến đổi trong cấu trúc gen xảy ra tại?", options:["A. Nhiều điểm trên ADN","B. Một điểm nào đó trên phân tử axit nucleic, liên quan tới một hoặc một vài nucleotide","C. Nhiều điểm","D. Một cặp nu"], correct:1, exp:"Đột biến điểm xét ở mức phân tử liên quan đến 1 hoặc 1 vài nucleotide tại một vị trí." },
+  { id:201, q:"Thể đột biến là gì?", options:["A. Các cá thể mang gen đột biến đã biểu hiện ra kiểu hình","B. Chưa biểu hiện","C. Quần thể đột biến","D. Sự biến đổi 1 cặp"], correct:0, exp:"Chỉ những cá thể mang gen đột biến và đã biểu hiện ra tính trạng (kiểu hình) mới được gọi là thể đột biến." },
+  { id:202, q:"Bệnh nào ở người do đột biến gen gây nên?", options:["A. Ung thư máu","B. Hội chứng Đao","C. Claiphento","D. Thiếu máu hình liềm"], correct:3, exp:"Bệnh thiếu máu hồng cầu hình liềm do đột biến thay thế 1 cặp nu trên gen quy định chuỗi Hb-beta." },
+  { id:203, q:"Vai trò nào KHÔNG phải của đột biến gen?", options:["A. Cung cấp nguyên liệu sơ cấp","B. Tạo nguồn chọn giống","C. Làm sinh vật đa dạng","D. Xác định vị trí của gen trên NST"], correct:3, exp:"Xác định vị trí gen trên NST là vai trò của phương pháp lập bản đồ di truyền, không phải vai trò của đột biến gen." },
+  { id:204, q:"Đột biến xảy ra ở tế bào sinh dưỡng gọi là gì?", options:["A. Tiền phôi","B. Đột biến soma","C. Giao tử","D. Sinh dục"], correct:1, exp:"Đột biến ở tế bào sinh dưỡng (tế bào soma) được gọi là đột biến soma và di truyền qua sinh sản vô tính." },
+  { id:205, q:"Mức độ hại/lợi của đột biến phụ thuộc vào?", options:["A. Đa số trung tính","B. Đa số có hại","C. Đa số có lợi","D. Môi trường và tổ hợp gen"], correct:0, exp:"Mức độ phân tử đa số trung tính." },
+  { id:206, q:"Sự biến đổi trình tự nucleotide trong gen cấu trúc dẫn đến thứ tự nào?", options:["A. Gen đột biến -> mARN đột biến -> Protein đột biến","B. mARN -> Gen -> Protein","C. Protein -> Gen -> mARN","D. Gen -> Protein -> mARN"], correct:0, exp:"Sơ đồ dòng thông tin: Gen đb -> mARN đb -> Chuỗi Polypeptide (Protein) đột biến." },
+  { id:207, q:"Dạng đột biến điểm nào chắc chắn gây dịch khung đọc mã di truyền?", options:["A. Thay thế 1 cặp","B. Chuyển vị trí","C. Đảo vị trí","D. Thêm và mất 1 cặp nucleotide"], correct:3, exp:"Đột biến thêm hoặc mất 1 cặp nucleotide làm lệch khung đọc mã di truyền từ vị trí đột biến về sau." },
+  { id:208, q:"Đột biến thay thế 1 cặp nucleotide thường ít ảnh hưởng tới protein vì?", options:["A. Mã di truyền có tính thoái hóa","B. Tính đặc hiệu","C. Tính chuyển hóa","D. Tất cả đúng"], correct:0, exp:"Do tính thoái hóa, bộ ba mới sau khi bị thay thế nu vẫn có thể mã hóa cho chính axit amin cũ." },
+  { id:209, q:"Phát biểu nào SAI về hậu quả của đột biến điểm?", options:["A. Đột biến điểm tất cả đều gây chết cá thể","B. Phần nhiều trung tính","C. Phụ thuộc môi trường","D. Tần số thấp"], correct:0, exp:"Phát biểu A sai vì phần lớn đột biến điểm là trung tính hoặc chỉ gây hại nhẹ, rất ít đột biến gây chết." },
+  { id:210, q:"Vai trò của đột biến gen bao gồm?", options:["A. Nguyên liệu sơ cấp","B. Phục vụ chọn giống","C. Tạo sự đa dạng","D. Tất cả các câu trên đều đúng"], correct:3, exp:"Đột biến gen đóng vai trò vô cùng quan trọng trong cả tiến hóa tự nhiên và công tác chọn giống." },
+  { id:211, q:"Đột biến gen xảy ra ở nhóm sinh vật nào?", options:["A. Nhân sơ","B. Nhân thực đơn bào","C. Nhân thực đa bào","D. Tất cả các loài sinh vật"], correct:3, exp:"Tất cả các sinh vật chứa ADN/ARN làm vật chất di truyền đều có thể phát sinh đột biến gen." },
+  { id:212, q:"Đặc điểm chung của đột biến là gì?", options:["A. Đồng loạt định hướng","B. Có tính chất cá thể và ngẫu nhiên","C. Có định hướng","D. Không di truyền"], correct:1, exp:"Đột biến xuất hiện ngẫu nhiên, vô hướng trên từng cá thể riêng lẻ." },
+  { id:213, q:"Quá trình tự nhân đôi ADN có thể diễn ra ở đâu?", options:["A. Nhân tế bào","B. Ti thể","C. Lục lạp","D. Tất cả đều đúng"], correct:3, exp:"ADN nhân đôi ở tất cả những nơi có chứa ADN (Nhân, Ti thể, Lục lạp ở nhân thực hoặc Tế bào chất ở nhân sơ)." },
+  { id:214, q:"Các dạng đột biến cấu trúc nhiễm sắc thể gồm?", options:["A. Mất, lặp, đảo, thêm","B. Mất, chuyển, đảo, thêm","C. Mất đoạn, chuyển đoạn, đảo đoạn, lặp đoạn","D. Mất, chuyển, đảo"], correct:2, exp:"4 dạng đột biến cấu trúc NST chính: Mất đoạn, Lặp đoạn, Đảo đoạn và Chuyển đoạn." },
+  { id:215, q:"Dạng đột biến cấu trúc NST nào KHÔNG làm thay đổi số lượng gen trên NST?", options:["A. Mất đoạn","B. Lặp đoạn","C. Đảo đoạn","D. Chuyển đoạn"], correct:2, exp:"Đảo đoạn chỉ làm thay đổi trình tự phân bố các gen trên NST chứ không làm tăng hay giảm số lượng gen." },
+  { id:216, q:"Dạng đột biến cấu trúc NST nào thường gây chết hoặc giảm sức sống nhất?", options:["A. Mất đoạn","B. Lặp đoạn","C. Đảo đoạn","D. Chuyển đoạn"], correct:0, exp:"Mất đoạn làm mất đi các gen tương ứng, làm mất cân bằng hệ gen nên thường gây chết hoặc giảm sức sống." },
+  { id:217, q:"Dạng đột biến NST nào làm tăng cường hoặc giảm bớt sự biểu hiện tính trạng?", options:["A. Mất đoạn","B. Lặp đoạn","C. Đảo đoạn","D. Chuyển đoạn"], correct:1, exp:"Lặp đoạn làm gia tăng số lượng bản sao của gen, dẫn đến tăng hoặc giảm mức độ biểu hiện tính trạng (ví dụ: lặp đoạn ở lúa đại mạch làm tăng hoạt tính enzyme amylase)." },
+  { id:218, q:"Đột biến số lượng NST bao gồm các dạng nào?", options:["A. Lặp và đảo","B. Dị bội và chuyển đoạn","C. Đa bội và mất đoạn","D. Đột biến đa bội và đột biến dị bội (lệch bội)"], correct:3, exp:"Đột biến số lượng NST được chia thành: Đột biến lệch bội (dị bội) và Đột biến đa bội." },
+  { id:219, q:"Hiện tượng tăng số lượng ở toàn bộ các cặp NST trong tế bào gọi là?", options:["A. Đột biến đa bội","B. Đột biến dị bội","C. Đột biến cấu trúc","D. Mất đoạn"], correct:0, exp:"Tăng số nguyên lần bộ NST đơn bội (lớn hơn 2n) ở tất cả các cặp NST được gọi là Đột biến đa bội." },
+  { id:220, q:"Đột biến lệch bội là sự biến đổi số lượng NST liên quan đến?", options:["A. Một số cặp","B. Toàn bộ","C. Một cặp","D. Một hoặc một số cặp NST"], correct:3, exp:"Đột biến lệch bội làm thay đổi số lượng NST ở 1 hoặc 1 số cặp NST tương đồng (2n+1, 2n-1...)." },
+  { id:221, q:"Hội chứng Claiphentơ ở người có bộ NST giới tính là gì?", options:["A. XXY","B. XYY","C. XXX","D. XO"], correct:0, exp:"Hội chứng Klinefelter do thể ba ở cặp NST giới tính dạng XXY (47, XXY)." },
+  { id:222, q:"Bệnh tạo xương bất toàn KHÔNG có đặc điểm nào sau đây?", options:["A. Dây chằng biến đổi","B. Củng mạc xanh, điếc","C. Xương giòn dễ gãy","D. Tăng tạo collagen làm xương cứng và cơ thể khổng lồ"], correct:3, exp:"Bệnh tạo xương bất toàn là do thiếu hụt hoặc tổn thương cấu trúc Collagen làm xương cực kỳ giòn và dễ gãy." },
+  { id:223, q:"Cơ chế phát sinh đột biến cấu trúc NST là gì?", options:["A. Đứt gãy NST, tiếp hợp hoặc trao đổi chéo không đều","B. Ức chế thoi phân bào","C. Rối loạn nhân đôi","D. Đứt gãy rối loạn tiếp hợp"], correct:0, exp:"Đột biến cấu trúc phát sinh do các tác nhân gây đứt gãy đứt gãy NST hoặc do trao đổi chéo không cân giữa các chromatid." },
+  { id:224, q:"Dạng đột biến NST gây nên hội chứng Down ở người là?", options:["A. Thể một cặp 23","B. Thể ba ở cặp NST 21, có 47 NST","C. Thể một cặp 21","D. Thể ba cặp 23"], correct:1, exp:"Hội chứng Down do thừa 1 NST số 21 (Thể ba cặp 21, tổng số NST trong tế bào là 47)." },
+  { id:225, q:"Bệnh u xơ thần kinh do alen trội nằm trên NST số mấy?", options:["A. NST số 17","B. NST số 19","C. NST số 13","D. NST số 21"], correct:0, exp:"Bệnh u xơ thần kinh (Neurofibromatosis type 1) do gen trội trên NST số 17 quy định." },
+  { id:226, q:"Bệnh u nguyên bào võng mạc do alen trội trên NST số mấy?", options:["A. NST số 17","B. NST số 19","C. NST số 13","D. NST số 21"], correct:2, exp:"Bệnh u nguyên bào võng mạc liên quan đến đột biến gen RB1 nằm trên NST số 13." },
+  { id:227, q:"Bệnh Huntington do alen trội nằm trên NST nào?", options:["A. NST số 4","B. NST số 5","C. NST số 6","D. NST số 11"], correct:0, exp:"Bệnh múa giật Huntington do gen trội trên nhiễm sắc thể thường số 4 quy định." },
+  { id:228, q:"Người mắc hội chứng Down có đặc điểm bộ NST là?", options:["A. Mất đoạn NST 21","B. Có 3 nhiễm sắc thể số 21","C. 3 NST số 13","D. 3 NST số 18"], correct:1, exp:"Hội chứng Down = Thể ba (3 chiếc) ở nhiễm sắc thể số 21." },
+  { id:229, q:"Vì sao người có cùng huyết thống trong vòng 3 đời không nên kết hôn?", options:["A. Dư luận","B. Luật cấm","C. Khả năng con bị dị tật cao do các gen lặn có cơ hội tổ hợp thành thể đồng hợp lặn đột biến","D. Cả A và B"], correct:2, exp:"Kết hôn gần làm tăng tần số kiểu gen đồng hợp lặn, khiến các gen lặn đột biến gây hại có cơ hội biểu hiện ra kiểu hình." },
+  { id:230, q:"Đặc điểm nào KHÔNG thuộc hội chứng Marfan?", options:["A. Chân tay dài","B. Đa hiệu gây hỏng thủy tinh thể","C. Phình động mạch chủ","D. Do đột biến gen fibrillin trên NST số 6"], correct:3, exp:"Đột biến gen Fibrillin-1 (FBN1) gây hội chứng Marfan nằm trên NST số 15 (không phải NST số 6)." },
+  { id:231, q:"Điểm giống nhau giữa hội chứng Down và bệnh ung thư máu do mất đoạn NST ở người?", options:["A. Chỉ xảy ra ở nữ","B. Chỉ có ở nam","C. Đều do đột biến liên quan đến nhiễm sắc thể số 21","D. Đều mất đoạn"], correct:2, exp:"Hội chứng Down do thể ba NST 21; Ung thư máu do đột biến mất đoạn trên NST 21." },
+  { id:232, q:"Số lượng NST trong tế bào người mắc hội chứng Klinefelter là?", options:["A. 46","B. 48","C. 45","D. 47"], correct:3, exp:"Người mắc Klinefelter có kiểu gen XXY -> Tổng số NST là 2n + 1 = 47 NST." },
+  { id:233, q:"Người mắc bệnh bạch tạng bị thiếu hụt sắc tố nào?", options:["A. Erythrophore","B. Carotenoid","C. Xantophore","D. Melanin"], correct:3, exp:"Bạch tạng do cơ thể không tổng hợp được sắc tố Melanin quy định màu da, tóc, mắt." },
+  { id:234, q:"Hội chứng Turner (XO) ở người thuộc dạng đột biến nào?", options:["A. Thể không (2n-2)","B. Thể một (2n - 1)","C. Thể ba (2n+1)","D. Thể bốn"], correct:1, exp:"Hội chứng Turner thiếu 1 NST giới tính X (chỉ có 1 chiếc X -> XO), thuộc dạng thể một (2n - 1 = 45)." },
+  { id:235, q:"Nhận định nào ĐÚNG với đột biến đảo đoạn NST?", options:["A. Gây ung thư máu","B. Không đổi trình tự gen","C. Tăng enzyme amylase","D. Đảo đoạn góp phần tạo nguồn nguyên liệu cho quá trình tiến hóa"], correct:3, exp:"Đảo đoạn làm tái sắp xếp các gen, tạo sự đa dạng giữa các dòng/loài, góp phần cung cấp nguyên liệu cho tiến hóa." },
+  { id:236, q:"Bệnh/hội chứng nào do đột biến SỐ LƯỢNG NST gây ra? (1) Ung thư máu, (2) Tiếng khóc mèo kêu, (3) Hội chứng Down, (4) Claiphento, (5) Bạch tạng", options:["A. (1) và (2)","B. (3) và (4)","C. (1) và (5)","D. (2) và (3)"], correct:1, exp:"Hội chứng Down (3 NST 21) và Claiphento (XXY) là do đột biến số lượng NST. Các bệnh khác do đột biến cấu trúc hoặc đột biến gen." },
+  { id:237, q:"Bộ NST 2n = 48. Quan sát tế bào thấy có 47 NST. Đây là đột biến dạng nào?", options:["A. Đột biến lệch bội","B. Tự đa bội","C. Dị đa bội","D. Thể tam nhiễm"], correct:0, exp:"2n - 1 = 47 (thiếu 1 NST ở 1 cặp) thuộc dạng đột biến lệch bội (thể một)." },
+  { id:238, q:"Phương pháp di truyền tế bào ở người là gì?", options:["A. Phân tích tế bào học bộ nhiễm sắc thể về số lượng và cấu trúc","B. ADN tái tổ hợp","C. Nghiên cứu trẻ đồng sinh","D. Tìm hiểu phân bào"], correct:0, exp:"Phương pháp di truyền tế bào sử dụng kính hiển vi quan sát cấu trúc và số lượng NST trong tế bào." },
+  { id:239, q:"Bệnh ung thư KHÔNG phát sinh từ nguyên nhân nào sau đây?", options:["A. Đột biến gen/NST ngẫu nhiên","B. Bức xạ, hóa chất","C. Virus gây ung thư","D. Sự thay đổi theo mùa của thời tiết, khí hậu"], correct:3, exp:"Thời tiết khí hậu chuyển mùa không phải là tác nhân sinh học/hóa học/vật lý trực tiếp gây đột biến ung thư." },
+  { id:240, q:"Tế bào sinh dưỡng chứa 47 NST ở loài có 2n = 48 thuộc đột biến?", options:["A. Đột biến lệch bội","B. Tự đa bội","C. Dị đa bội","D. Thể tam nhiễm"], correct:0, exp:"Biến đổi số lượng ở 1 cặp NST (2n - 1 = 47) là đột biến lệch bội." },
+  { id:241, q:"Cơ chế phát sinh khối u trên cơ thể người là do?", options:["A. Đột biến gen","B. Đột biến NST","C. Đột biến soma","D. Tế bào bị đột biến mất khả năng kiểm soát phân bào"], correct:3, exp:"Khối u hình thành khi tế bào bị đột biến thoát khỏi các cơ chế kiểm soát phân bào của cơ thể, nhân lên vô tổ chức." },
+  { id:242, q:"U ác tính KHÁC u lành tính ở điểm căn bản nào?", options:["A. Tăng sinh không kiểm soát","B. Tế bào khối u có khả năng tách khỏi mô ban đầu di chuyển đến nơi khác (di căn)","C. Không di chuyển","D. Tăng sinh có giới hạn"], correct:1, exp:"Khác biệt lớn nhất: U ác tính có khả năng xâm lấn và di căn đến các cơ quan khác qua đường máu/bạch huyết." },
+  { id:243, q:"Giải pháp phòng ngừa ung thư bảo vệ tương lai di truyền loài người là?", options:["A. Bảo vệ môi trường","B. Nếp sống lành mạnh","C. Tránh kết hôn gần","D. Tất cả các giải pháp nêu trên"], correct:3, exp:"Phối hợp đồng bộ cả việc bảo vệ môi trường, sống lành mạnh và thực hiện tư vấn di truyền." },
+  { id:244, q:"Di truyền học tư vấn nhằm chẩn đoán một số tật, bệnh di truyền hiệu quả nhất ở giai đoạn nào?", options:["A. Trước sinh","B. Sắp sinh","C. Mới sinh","D. Sau sinh"], correct:0, exp:"Chẩn đoán trước sinh (sàng lọc trước sinh) giúp phát hiện sớm dị tật di truyền ở thai nhi để có biện pháp can thiệp kịp thời." },
+  { id:245, q:"Ở người, ung thư di căn là hiện tượng?", options:["A. Tế bào ung thư di chuyển theo máu đến nơi khác trong cơ thể","B. Tế bào phân chia vô tổ chức","C. Di chuyển độc lập","D. Mất kiểm soát"], correct:0, exp:"Di căn là hiện tượng tế bào ung thư tách khỏi khối u ban đầu, theo hệ tuần hoàn/bạch huyết đi lập nên các khối u mới." },
+  { id:246, q:"Phản ứng trùng hợp chuỗi nhân bản ADN còn gọi tắt là gì?", options:["A. PCR","B. Tách chiết ARN","C. Tách chiết ADN","D. Phương pháp Sanger"], correct:0, exp:"PCR viết tắt của Polymerase Chain Reaction - phản ứng khuếch đại gen/ADN." },
+  { id:247, q:"Giai đoạn tổng hợp (kéo dài) ADN trong kỹ thuật PCR thực hiện ở nhiệt độ bao nhiêu?", options:["A. 94-96°C","B. 50-70°C","C. 70-72°C","D. 40-70°C"], correct:2, exp:"Enzyme Taq-Polymerase hoạt động tối ưu nhất để kéo dài chuỗi ADN ở nhiệt độ 70 - 72°C." },
+  { id:248, q:"Giai đoạn lai ghép (bắt cặp mồi) trong PCR thực hiện ở khoảng nhiệt độ?", options:["A. 94-96°C","B. 50-72°C","C. 70-72°C","D. 40-70°C"], correct:1, exp:"Giai đoạn gắn mồi (Answering) thường diễn ra trong khoảng 50 - 65°C (hoặc 50-72°C tùy loại mồi)." },
+  { id:249, q:"Trong phương pháp PCR, sau n chu kỳ khuếch đại tạo ra bao nhiêu phân tử ADN?", options:["A. 2^(n-1)","B. n^2","C. 2^n","D. 2^(n+1)"], correct:2, exp:"Mỗi chu kỳ số lượng ADN nhân đôi, do đó từ 1 ADN ban đầu sau n chu kỳ sẽ thu được 2^n phân tử ADN." },
+  { id:250, q:"Điều nào KHÔNG ĐÚNG khi nói về phương pháp PCR?", options:["A. Dựa vào ADN Polymerase","B. Sử dụng mồi ngắn","C. Gồm 3 giai đoạn: biến tính, bắt cặp, kéo dài","D. Thực hiện ở nhiệt độ trung bình từ 25-37°C"], correct:3, exp:"PCR phải trải qua các chu kỳ biến đổi nhiệt độ cao (94°C -> 55°C -> 72°C) chứ không thực hiện ở nhiệt độ phòng 25-37°C." }
+];
+
+let currentIdx = 0;
+let mode = 'practice'; // 'practice' hoặc 'exam'
+let userAnswers = {};  // { questionIndex: chosenOptionIndex }
+let examSubmitted = false;
+
+function initApp() {
+  renderNavGrid();
+  loadQuestion(currentIdx);
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById('mode-practice').classList.toggle('active', m === 'practice');
+  document.getElementById('mode-exam').classList.toggle('active', m === 'exam');
+  
+  document.getElementById('box-correct').style.display = (m === 'practice' || examSubmitted) ? 'block' : 'none';
+  document.getElementById('box-timer').style.display = (m === 'exam') ? 'block' : 'none';
+  document.getElementById('btn-submit-exam').style.display = (m === 'exam' && !examSubmitted) ? 'block' : 'none';
+
+  loadQuestion(currentIdx);
+}
+
+function renderNavGrid() {
+  const container = document.getElementById('grid-nav');
+  container.innerHTML = '';
+  rawData.forEach((item, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'nav-btn';
+    btn.textContent = item.id;
+    btn.onclick = () => { currentIdx = idx; loadQuestion(currentIdx); };
+    btn.id = `nav-${idx}`;
+    container.appendChild(btn);
+  });
+  updateStats();
+}
+
+function loadQuestion(idx) {
+  currentIdx = idx;
+  const data = rawData[idx];
+
+  // Cập nhật thông tin tiêu đề
+  document.getElementById('q-badge').textContent = `Câu ${data.id} / 250`;
+  document.getElementById('q-text').textContent = `Câu ${data.id}: ${data.q}`;
+
+  // Button Prev/Next
+  document.getElementById('btn-prev').disabled = (idx === 0);
+  document.getElementById('btn-next').disabled = (idx === rawData.length - 1);
+
+  // Render các lựa chọn
+  const optionsBox = document.getElementById('options-box');
+  optionsBox.innerHTML = '';
+
+  const chosen = userAnswers[idx];
+  const isAnswered = chosen !== undefined;
+
+  data.options.forEach((optText, optIdx) => {
+    const div = document.createElement('div');
+    div.className = 'option-card';
+    div.textContent = optText;
+
+    if (mode === 'practice') {
+      if (isAnswered) {
+        div.classList.add('disabled');
+        if (optIdx === data.correct) {
+          div.classList.add('correct');
+        } else if (optIdx === chosen) {
+          div.classList.add('wrong');
+        }
+      } else {
+        div.onclick = () => selectOption(optIdx);
+      }
+    } else {
+      // Chế độ Thi thử
+      if (chosen === optIdx) div.classList.add('selected');
+      if (examSubmitted) {
+        if (optIdx === data.correct) div.classList.add('correct');
+        if (chosen === optIdx && chosen !== data.correct) div.classList.add('wrong');
+      } else {
+        div.onclick = () => selectOption(optIdx);
+      }
+    }
+
+    optionsBox.appendChild(div);
+  });
+
+  // Hiển thị giải thích
+  const expBox = document.getElementById('exp-box');
+  if ((mode === 'practice' && isAnswered) || examSubmitted) {
+    expBox.classList.add('show');
+    const isCorrect = chosen === data.correct;
+    
+    if (isCorrect) {
+      expBox.className = 'explanation-box show correct-style';
+      document.getElementById('exp-title').innerHTML = '✓ ĐÁP ÁN CHÍNH XÁC';
+    } else {
+      expBox.className = 'explanation-box show wrong-style';
+      document.getElementById('exp-title').innerHTML = `✗ ĐÁP ÁN CHƯA ĐÚNG (Đáp án chuẩn: ${data.options[data.correct].substring(0, 2)})`;
+    }
+    
+    document.getElementById('exp-desc').innerHTML = `<b>Lý giải chi tiết:</b> ${data.exp}`;
+  } else {
+    expBox.classList.remove('show');
+  }
+
+  updateNavState();
+}
+
+function selectOption(optIdx) {
+  userAnswers[currentIdx] = optIdx;
+  loadQuestion(currentIdx);
+  updateStats();
+}
+
+function changeQ(dir) {
+  if (currentIdx + dir >= 0 && currentIdx + dir < rawData.length) {
+    currentIdx += dir;
+    loadQuestion(currentIdx);
+  }
+}
+
+function updateNavState() {
+  rawData.forEach((_, idx) => {
+    const btn = document.getElementById(`nav-${idx}`);
+    if (!btn) return;
+    
+    btn.className = 'nav-btn';
+    if (idx === currentIdx) btn.classList.add('active');
+
+    const ans = userAnswers[idx];
+    if (ans !== undefined) {
+      if (mode === 'practice' || examSubmitted) {
+        if (ans === rawData[idx].correct) btn.classList.add('done-correct');
+        else btn.classList.add('done-wrong');
+      } else {
+        btn.classList.add('done-selected');
+      }
+    }
+  });
+}
+
+function updateStats() {
+  const answeredKeys = Object.keys(userAnswers);
+  document.getElementById('st-done').textContent = answeredKeys.length;
+
+  let correctCnt = 0;
+  answeredKeys.forEach(k => {
+    if (userAnswers[k] === rawData[k].correct) correctCnt++;
+  });
+  document.getElementById('st-correct').textContent = correctCnt;
+}
+
+function submitExam() {
+  if (confirm("Bạn có chắc chắn muốn nộp bài thi thử?")) {
+    examSubmitted = true;
+    document.getElementById('box-correct').style.display = 'block';
+    document.getElementById('btn-submit-exam').style.display = 'none';
+    loadQuestion(currentIdx);
+    alert(`Bạn đã hoàn thành bài thi!\nSố câu đúng: ${document.getElementById('st-correct').textContent} / ${rawData.length}`);
+  }
+}
+
+// Khởi chạy ứng dụng khi tải trang
+initApp();
+</script>
+</body>
+</html>
